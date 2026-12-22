@@ -57,6 +57,33 @@ export function organizationNode(phone: string, lang: Lang) {
   };
 }
 
+/** FAQ markup for one audience group: 0 = clients (home page), 1 = workers (/jobs). */
+function faqNode(lang: Lang, group: number, url: string) {
+  const { groups, items } = COPY[lang].faq;
+  return {
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    inLanguage: HTML_LANG[lang],
+    mainEntity: groups[group].items.map((i) => ({
+      "@type": "Question",
+      name: items[i].q,
+      acceptedAnswer: { "@type": "Answer", text: items[i].a },
+    })),
+  };
+}
+
+export function jobsJsonLd(lang: Lang, phone: string, title: string, description: string) {
+  const url = `${SITE_URL}${canonicalPath("/jobs", lang)}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organizationNode(phone, lang),
+      { "@type": "CollectionPage", "@id": `${url}#webpage`, url, name: title, description, inLanguage: HTML_LANG[lang], about: { "@id": ORG_ID } },
+      faqNode(lang, 1, url),
+    ],
+  };
+}
+
 export function homeJsonLd(lang: Lang, phone: string) {
   const t = COPY[lang];
   const url = `${SITE_URL}${canonicalPath("/", lang)}`;
@@ -82,16 +109,7 @@ export function homeJsonLd(lang: Lang, phone: string) {
         isPartOf: { "@id": WEBSITE_ID },
         about: { "@id": ORG_ID },
       },
-      {
-        "@type": "FAQPage",
-        "@id": `${url}#faq`,
-        inLanguage: HTML_LANG[lang],
-        mainEntity: t.faq.items.map((item) => ({
-          "@type": "Question",
-          name: item.q,
-          acceptedAnswer: { "@type": "Answer", text: item.a },
-        })),
-      },
+      faqNode(lang, 0, url),
     ],
   };
 }

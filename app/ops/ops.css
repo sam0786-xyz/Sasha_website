@@ -4906,3 +4906,15 @@ html {
     gap: 8px;
   }
 }
+
+/* The public site's base text size and wrapping do not apply to the portal. */
+body {
+  font-size: 1rem;
+}
+
+h1,
+h2,
+h3,
+p {
+  text-wrap: wrap;
+}

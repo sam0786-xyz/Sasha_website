@@ -16,6 +16,7 @@ function languages(path: string) {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1, alternates: { languages: languages("/") } },
+    { url: `${SITE_URL}/jobs`, changeFrequency: "daily", priority: 0.9, alternates: { languages: languages("/jobs") } },
   ];
   try {
     const jobs = await db.job.findMany({ where: { status: "OPEN" } });

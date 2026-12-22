@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { COPY, type Lang } from "@/lib/copy";
 import { ApplyForm, type JobLite } from "./Forms";
 import Career1 from "@/components/ui/career-1";
-import { IconArrow, IconChat, IconClose, IconPin } from "./Icons";
+import { IconChat, IconClose, IconPin } from "./Icons";
 
 function waLink(phone: string, text: string) {
   return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
@@ -67,9 +67,9 @@ export function RolesBoard({ lang, initialJobs, phone }: { lang: Lang; initialJo
 
   return (
     <>
-      <p className="roles__count" aria-live="polite">
+      <h2 className="roles__count" aria-live="polite">
         {t.roles.count(jobs.length)}
-      </p>
+      </h2>
 
       {jobs.length === 0 ? (
         <p className="roles__empty">{t.roles.empty}</p>
@@ -79,7 +79,6 @@ export function RolesBoard({ lang, initialJobs, phone }: { lang: Lang; initialJo
           filterLabel={t.roles.filterLabel}
           emptyTitle={t.roles.emptyFilterTitle}
           emptyText={t.roles.emptyFilterText}
-          cta={{ text: t.roles.openApp, linkLabel: t.roles.openAppLink, href: "#job-application", icon: <IconArrow size={16} /> }}
           jobs={jobs.map((job) => ({
             id: job.id,
             title: job.title,
@@ -134,7 +133,7 @@ export function RolesBoard({ lang, initialJobs, phone }: { lang: Lang; initialJo
           <div className="sheet__body">
             <div className="sheet__head">
               <div>
-                <p className="eyebrow">{t.apply.title}</p>
+                <p className="sheet__sub">{t.apply.title}</p>
                 <h2 id="apply-title" className="sheet__title" dir="auto">
                   {active.title}
                 </h2>

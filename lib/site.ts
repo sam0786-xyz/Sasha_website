@@ -13,6 +13,8 @@ export const COMPANY = {
   countryCode: "AE",
   country: "United Arab Emirates",
   licensedActivity: "All Kind Building Projects Contracting",
+  /** Trade licence number. Shown under "Company details" once filled in. */
+  licenceNumber: "",
   leaders: [
     { name: "Mohammad Naushad", jobTitle: "Managing Director" },
     { name: "Amzad Ali", jobTitle: "Director – Indian Operations & Manpower Mobilization" },

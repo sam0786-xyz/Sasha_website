@@ -67,7 +67,7 @@ export default async function JobPage({ params }: Params) {
   const job = toJobLite(row);
   const open = row.status === "OPEN";
   const phone = companyPhone();
-  const back = lang === "en" ? "/#roles" : `/?lang=${lang}#roles`;
+  const back = withLang("/jobs", lang);
 
   return (
     <>
@@ -85,8 +85,7 @@ export default async function JobPage({ params }: Params) {
 
           <div className="jobpage__grid">
             <article className="jobpage__main">
-              <span className="tag" dir="auto">{job.workType}</span>
-              <h1 className="jobpage__title" dir="auto">{job.title}</h1>
+              <h1 className="h1" dir="auto">{job.title}</h1>
               <p className="jobpage__company">{job.companyName || COMPANY.name}</p>
               <RoleMeta lang={lang} job={job} />
               {!open && (
@@ -97,24 +96,22 @@ export default async function JobPage({ params }: Params) {
               {job.description && <p className="jobpage__desc" dir="auto">{job.description}</p>}
               {job.requirements && (
                 <>
-                  <h2 className="jobpage__h2">{t.roles.requirements}</h2>
+                  <h2 className="h3">{t.roles.requirements}</h2>
                   <p className="jobpage__desc" dir="auto">{job.requirements}</p>
                 </>
               )}
-              <div className="protect protect--compact">
-                <span className="protect__icon">
-                  <IconShield size={24} />
-                </span>
+              <div className="protect">
+                <IconShield size={28} />
                 <div>
-                  <p className="protect__title">{t.protect.title}</p>
-                  <p className="protect__text">{t.protect.text}</p>
+                  <p className="h4">{t.protect.title}</p>
+                  <p>{t.protect.text}</p>
                 </div>
               </div>
             </article>
 
             {open && (
-              <div className="jobpage__apply">
-                <h2 id="apply-heading" className="jobpage__apply-title">
+              <div className="panel jobpage__apply">
+                <h2 id="apply-heading" className="h3">
                   {t.apply.title}
                 </h2>
                 <p className="jobpage__apply-lead">{t.apply.lead}</p>

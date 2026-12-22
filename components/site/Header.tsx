@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { COPY, LANGS, LANG_NAME, LANG_SHORT, HTML_LANG, type Lang } from "@/lib/copy";
+import { HOME } from "@/lib/copy-home";
 import { Logo } from "./Logo";
 import { IconChevronDown, IconClose, IconGlobe, IconMenu, IconMoon, IconSun } from "./Icons";
 
@@ -62,27 +63,26 @@ export function Header({ lang, onHome }: { lang: Lang; onHome: boolean }) {
     } catch {}
   }
 
+  const h = HOME[lang].nav;
   const links: [string, string][] = [
-    ["services", t.nav.services],
-    ["process", t.nav.process],
-    ["roles", t.nav.roles],
-    ["company", t.nav.company],
-    ["faq", t.nav.faq],
-    ["contact", t.nav.contact],
+    [`${base}#process`, h.how],
+    [`${base}#company`, h.company],
+    [`${base}#faq`, h.faq],
+    [lang === "en" ? "/jobs" : `/jobs?lang=${lang}`, h.jobs],
   ];
 
   const themeLabel = theme === "dark" ? t.ui.themeLight : t.ui.themeDark;
 
   return (
-    <header className={`hdr${scrolled || open ? " is-raised" : ""}`}>
+    <header className={`hdr${onHome ? " hdr--over" : ""}${scrolled || open ? " is-raised" : ""}`}>
       <div className="hdr__in wrap">
         <a href={onHome ? "#top" : "/"} className="hdr__brand" aria-label="SASHA General Contracting">
           <Logo />
         </a>
 
         <nav className="hdr__nav" aria-label="Primary">
-          {links.map(([id, label]) => (
-            <a key={id} href={`${base}#${id}`}>
+          {links.map(([href, label]) => (
+            <a key={href} href={href}>
               {label}
             </a>
           ))}
@@ -128,7 +128,7 @@ export function Header({ lang, onHome }: { lang: Lang; onHome: boolean }) {
             {theme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
           </button>
           <a className="btn btn--primary btn--sm hdr__cta" href={`${base}#contact`}>
-            {t.ui.requestCrew}
+            {h.request}
           </a>
           <button
             type="button"
@@ -146,8 +146,8 @@ export function Header({ lang, onHome }: { lang: Lang; onHome: boolean }) {
       {open && (
         <div id="site-menu" className="hdr__panel">
           <nav className="wrap hdr__panel-nav" aria-label={t.ui.menu} onClick={() => setOpen(false)}>
-            {links.map(([id, label]) => (
-              <a key={id} href={`${base}#${id}`}>
+            {links.map(([href, label]) => (
+              <a key={href} href={href}>
                 {label}
               </a>
             ))}
@@ -156,7 +156,7 @@ export function Header({ lang, onHome }: { lang: Lang; onHome: boolean }) {
               {themeLabel}
             </button>
             <a className="btn btn--primary btn--block" href={`${base}#contact`}>
-              {t.ui.requestCrew}
+              {h.request}
             </a>
           </nav>
         </div>

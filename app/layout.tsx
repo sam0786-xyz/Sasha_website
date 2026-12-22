@@ -1,25 +1,21 @@
 import "./tailwind.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Mukta } from "next/font/google";
+import { Alexandria, Archivo, Mukta } from "next/font/google";
 import { getLang } from "@/lib/lang";
 import { COPY, HTML_LANG } from "@/lib/copy";
 import { COMPANY, SITE_URL } from "@/lib/site";
 
-const sans = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans", display: "swap" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
-const arabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-arabic",
-  display: "swap",
-});
-// Devanagari subset only: Latin text keeps Archivo, Hindi script uses Mukta.
+// Alexandria echoes the logo's wide geometric letters and is drawn for Latin and Arabic together.
+const display = Alexandria({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+const sans = Archivo({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+// Only fetched on pages that contain Devanagari text.
 const devanagari = Mukta({
   subsets: ["devanagari"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "600", "800"],
   variable: "--font-devanagari",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -42,7 +38,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#121214" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b2233" },
   ],
   colorScheme: "light dark",
 };
@@ -57,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={HTML_LANG[lang]}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      className={`${sans.variable} ${mono.variable} ${arabic.variable} ${devanagari.variable}`}
+      className={`${display.variable} ${sans.variable} ${devanagari.variable}`}
       suppressHydrationWarning
     >
       <head>

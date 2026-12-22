@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
 import { getLang } from "@/lib/lang";
 import { COPY, canonicalPath } from "@/lib/copy";
 import { COMPANY, SITE_URL, companyPhone } from "@/lib/site";
 import { homeJsonLd, jsonLd } from "@/lib/seo";
-import { toJobLite } from "@/lib/jobs";
+import { getOpenJobs } from "@/lib/jobs";
 import { HomePage } from "@/components/site/HomePage";
-import type { JobLite } from "@/components/site/Forms";
 
 export const dynamic = "force-dynamic";
 
@@ -44,14 +42,7 @@ export default async function Home() {
   const lang = await getLang();
   const phone = companyPhone();
 
-  let jobs: JobLite[] = [];
-  try {
-    jobs = (await db.job.findMany({ where: { status: "OPEN" } })).map(toJobLite);
-  } catch (err) {
-    // Keep the company site up even if the jobs database is unreachable.
-    console.error("Could not load open roles", err);
-  }
-
+  const jobs = await getOpenJobs();
   const url = `${SITE_URL}${canonicalPath("/", lang)}`;
 
   return (

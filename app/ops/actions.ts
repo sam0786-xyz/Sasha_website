@@ -2,7 +2,8 @@
 
 import { db } from "@/lib/db";
 import { isAuthed, signOut } from "@/lib/auth";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { JOBS_TAG } from "@/lib/jobs";
 import { redirect } from "next/navigation";
 
 async function guard() {
@@ -28,6 +29,7 @@ export async function createJob(f: FormData) {
       status: "OPEN",
     },
   });
+  revalidateTag(JOBS_TAG);
   revalidatePath("/");
   revalidatePath("/ops");
 }
@@ -35,6 +37,7 @@ export async function createJob(f: FormData) {
 export async function closeJob(id: string) {
   await guard();
   await db.job.update({ where: { id }, data: { status: "CLOSED" } });
+  revalidateTag(JOBS_TAG);
   revalidatePath("/");
   revalidatePath("/ops");
 }
@@ -42,6 +45,7 @@ export async function closeJob(id: string) {
 export async function openJob(id: string) {
   await guard();
   await db.job.update({ where: { id }, data: { status: "OPEN" } });
+  revalidateTag(JOBS_TAG);
   revalidatePath("/");
   revalidatePath("/ops");
 }
@@ -49,6 +53,7 @@ export async function openJob(id: string) {
 export async function deleteJob(id: string) {
   await guard();
   await db.job.delete({ where: { id } });
+  revalidateTag(JOBS_TAG);
   revalidatePath("/");
   revalidatePath("/ops");
 }

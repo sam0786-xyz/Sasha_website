@@ -1,18 +1,19 @@
 import { COPY, HTML_LANG, LANGS, LANG_NAME, type Lang } from "@/lib/copy";
 import { COMPANY, telHref, whatsappHref } from "@/lib/site";
+import { HOME } from "@/lib/copy-home";
 import { Logo } from "./Logo";
 import { IconChat, IconPhone } from "./Icons";
 
 export function Footer({ lang, phone, onHome }: { lang: Lang; phone: string; onHome: boolean }) {
   const t = COPY[lang];
   const base = onHome ? "" : "/";
+  const h = HOME[lang].nav;
   const links: [string, string][] = [
-    ["services", t.nav.services],
-    ["process", t.nav.process],
-    ["roles", t.nav.roles],
-    ["company", t.nav.company],
-    ["faq", t.nav.faq],
-    ["contact", t.nav.contact],
+    [`${base}#contact`, h.request],
+    [`${base}#process`, h.how],
+    [`${base}#company`, h.company],
+    [`${base}#faq`, h.faq],
+    [lang === "en" ? "/jobs" : `/jobs?lang=${lang}`, h.jobs],
   ];
 
   return (
@@ -25,9 +26,9 @@ export function Footer({ lang, phone, onHome }: { lang: Lang; phone: string; onH
         <nav className="ftr__col" aria-label={t.footer.explore}>
           <p className="ftr__head">{t.footer.explore}</p>
           <ul>
-            {links.map(([id, label]) => (
-              <li key={id}>
-                <a href={`${base}#${id}`}>{label}</a>
+            {links.map(([href, label]) => (
+              <li key={href}>
+                <a href={href}>{label}</a>
               </li>
             ))}
           </ul>
@@ -60,7 +61,7 @@ export function Footer({ lang, phone, onHome }: { lang: Lang; phone: string; onH
         <p>
           © {new Date().getFullYear()} {COMPANY.legalName}. {t.footer.rights}
         </p>
-        <p>{COMPANY.licensedActivity} · Abu Dhabi, UAE</p>
+        <p>{COMPANY.licensedActivity}, Abu Dhabi, UAE</p>
       </div>
     </footer>
   );

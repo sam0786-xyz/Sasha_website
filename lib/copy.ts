@@ -139,30 +139,6 @@ const en = {
       "Foremen",
     ],
   },
-  paths: {
-    eyebrow: "Work with us",
-    title: "Two ways in. One accountable team.",
-    contractor: {
-      label: "For contractors & developers",
-      title: "Need a crew or a subcontractor?",
-      points: [
-        "Trades from formwork to finishing, sized to your programme",
-        "Accommodation, transport and PPE arranged on request",
-        "Foremen on site for daily progress and safety",
-      ],
-      cta: "Send a requirement",
-    },
-    worker: {
-      label: "For site workers",
-      title: "Looking for construction work in Abu Dhabi?",
-      points: [
-        "Current roles with salary shown up front",
-        "Written contract before you start, under UAE MOHRE rules",
-        "No recruitment fees — ever",
-      ],
-      cta: "See open roles",
-    },
-  },
   services: {
     eyebrow: "Services",
     title: "What we build and supply",
@@ -449,30 +425,6 @@ const ar: Copy = {
     tradesLabel: "التخصصات التي نوفّرها",
     trades: ["نجارو القوالب", "حدادو التسليح", "بناؤو الطابوق", "كهربائيون", "سباكون", "فنيو السقالات", "رؤساء عمال"],
   },
-  paths: {
-    eyebrow: "اعمل معنا",
-    title: "طريقان للتعاون، وفريق واحد مسؤول.",
-    contractor: {
-      label: "للمقاولين والمطورين",
-      title: "تحتاج فريق عمل أو مقاولاً من الباطن؟",
-      points: [
-        "تخصصات من أعمال القوالب حتى التشطيبات، بحجم يناسب جدول مشروعك",
-        "السكن والمواصلات ومعدات السلامة عند الطلب",
-        "رؤساء عمال في الموقع لمتابعة التقدّم والسلامة يومياً",
-      ],
-      cta: "أرسل طلبك",
-    },
-    worker: {
-      label: "لعمال المواقع",
-      title: "تبحث عن عمل في البناء في أبوظبي؟",
-      points: [
-        "وظائف حالية مع ذكر الراتب بوضوح",
-        "عقد مكتوب قبل البدء وفق أنظمة وزارة الموارد البشرية والتوطين",
-        "لا رسوم توظيف إطلاقاً",
-      ],
-      cta: "الوظائف المتاحة",
-    },
-  },
   services: {
     eyebrow: "الخدمات",
     title: "ما نبنيه وما نوفّره",
@@ -757,30 +709,6 @@ const hinglish: Copy = {
     tradesLabel: "Hum ye trades dete hain",
     trades: ["Shuttering carpenter", "Steel fixer", "Block mason", "Electrician", "Plumber", "Scaffolder", "Foreman"],
   },
-  paths: {
-    eyebrow: "Hamare saath kaam",
-    title: "Do raaste. Ek zimmedaar team.",
-    contractor: {
-      label: "Contractors aur developers ke liye",
-      title: "Crew ya subcontractor chahiye?",
-      points: [
-        "Formwork se finishing tak ke trades, aapke programme ke hisaab se",
-        "Request par accommodation, transport aur PPE",
-        "Site par foreman — roz ka progress aur safety",
-      ],
-      cta: "Requirement bhejein",
-    },
-    worker: {
-      label: "Site workers ke liye",
-      title: "Abu Dhabi mein construction ka kaam dhoondh rahe hain?",
-      points: [
-        "Abhi ki jobs, salary pehle se saaf likhi hui",
-        "Kaam shuru hone se pehle written contract, UAE MOHRE niyam ke hisaab se",
-        "Koi recruitment fees nahi — kabhi bhi nahi",
-      ],
-      cta: "Open jobs dekhein",
-    },
-  },
   services: {
     eyebrow: "Services",
     title: "Hum kya banate aur dete hain",
@@ -1064,30 +992,6 @@ const hi: Copy = {
     ],
     tradesLabel: "हम ये ट्रेड उपलब्ध कराते हैं",
     trades: ["शटरिंग कारपेंटर", "स्टील फिक्सर", "ब्लॉक मिस्त्री", "इलेक्ट्रीशियन", "प्लंबर", "स्कैफोल्डर", "फोरमैन"],
-  },
-  paths: {
-    eyebrow: "हमारे साथ काम करें",
-    title: "दो रास्ते, एक ज़िम्मेदार टीम।",
-    contractor: {
-      label: "कॉन्ट्रैक्टरों और डेवलपरों के लिए",
-      title: "टीम या सबकॉन्ट्रैक्टर चाहिए?",
-      points: [
-        "फॉर्मवर्क से फिनिशिंग तक के ट्रेड, आपके प्रोग्राम के हिसाब से",
-        "माँगने पर रहने, आने-जाने और सुरक्षा उपकरण (PPE) की व्यवस्था",
-        "रोज़ की प्रगति और सुरक्षा के लिए साइट पर फोरमैन",
-      ],
-      cta: "रिक्वायरमेंट भेजें",
-    },
-    worker: {
-      label: "साइट कामगारों के लिए",
-      title: "अबू धाबी में निर्माण का काम ढूँढ रहे हैं?",
-      points: [
-        "अभी की नौकरियाँ, सैलरी पहले से साफ़ लिखी हुई",
-        "काम शुरू होने से पहले लिखित कॉन्ट्रैक्ट, UAE MOHRE नियमों के अनुसार",
-        "कोई भर्ती फ़ीस नहीं — कभी नहीं",
-      ],
-      cta: "नौकरियाँ देखें",
-    },
   },
   services: {
     eyebrow: "सेवाएँ",

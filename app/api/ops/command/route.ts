@@ -1,3 +1,5 @@
+import { revalidateTag } from "next/cache";
+import { JOBS_TAG } from "@/lib/jobs";
 import { isAuthed } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { parseOperationsCommand } from "@/lib/nemotron";
@@ -33,6 +35,7 @@ export async function POST(req: Request) {
           status: "OPEN", // Auto-publish so it appears immediately on the public site, as requested!
         },
       });
+      revalidateTag(JOBS_TAG);
       return Response.json({
         status: "saved",
         message: `✓ Job notice created & published: "${created.title}". It is now live on the public site.`,
