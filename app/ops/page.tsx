@@ -1,17 +1,42 @@
 import { db } from "@/lib/db";
 import { isAuthed, getCurrentUser } from "@/lib/auth";
+import { isJobOpen } from "@/lib/jobs";
 import { redirect } from "next/navigation";
 import { VoiceDesk } from "@/components/VoiceDesk";
 import {
   closeJob,
   openJob,
   deleteJob,
+  updateJobTerms,
   createJob,
   approveRecord,
   deleteRecord,
   deleteEnquiry,
   logout,
 } from "./actions";
+
+/** Employment type and closing date: shown to Google for Jobs when set, left out when blank. */
+function TermsFields({ id, type, closesAt }: { id: string; type?: string | null; closesAt?: string | Date | null }) {
+  const day = closesAt ? new Date(closesAt).toLocaleDateString("en-CA", { timeZone: "Asia/Dubai" }) : "";
+  return (
+    <>
+      <div className="ops-field">
+        <label htmlFor={`${id}-type`}>Employment Type</label>
+        <select id={`${id}-type`} name="employmentType" defaultValue={type || ""}>
+          <option value="">Not stated</option>
+          <option value="FULL_TIME">Full time</option>
+          <option value="CONTRACTOR">Contract</option>
+          <option value="TEMPORARY">Temporary</option>
+          <option value="PART_TIME">Part time</option>
+        </select>
+      </div>
+      <div className="ops-field">
+        <label htmlFor={`${id}-closes`}>Last Day to Apply</label>
+        <input id={`${id}-closes`} name="closesAt" type="date" defaultValue={day} />
+      </div>
+    </>
+  );
+}
 
 export default async function OpsPage() {
   if (!(await isAuthed())) {
@@ -26,7 +51,7 @@ export default async function OpsPage() {
     db.enquiry.findMany({ take: 30 }),
   ]);
 
-  const openJobsCount = jobs.filter((j) => j.status === "OPEN").length;
+  const openJobsCount = jobs.filter(isJobOpen).length;
   const draftRecordsCount = records.filter((r) => r.status === "DRAFT").length;
 
   return (
@@ -169,6 +194,10 @@ export default async function OpsPage() {
               </div>
 
               <div className="form-grid-2">
+                <TermsFields id="job" />
+              </div>
+
+              <div className="form-grid-2">
                 <div className="ops-field">
                   <label htmlFor="job-req">Requirements (Things needed / Qualifications) *</label>
                   <textarea
@@ -218,7 +247,7 @@ export default async function OpsPage() {
                         <span className="job-company-name">{job.companyName || "SASHA General Contracting"}</span>
                       </div>
                       <span className={`status-pill ${job.status.toLowerCase()}`}>
-                        {job.status === "OPEN" ? "● LIVE ON WEBSITE" : "CLOSED"}
+                        {isJobOpen(job) ? "● LIVE ON WEBSITE" : job.status === "OPEN" ? "CLOSING DATE PASSED" : "CLOSED"}
                       </span>
                     </div>
 
@@ -240,6 +269,12 @@ export default async function OpsPage() {
                           <strong>⏱️ Experience:</strong> {job.experience || "1-2 Years UAE Site Experience"}
                         </div>
                       </div>
+                      <form action={updateJobTerms.bind(null, job.id)} className="ops-job-form ops-terms">
+                        <TermsFields id={job.id} type={job.employmentType} closesAt={job.closesAt} />
+                        <button type="submit" className="btn-action open">
+                          Save
+                        </button>
+                      </form>
                     </div>
 
                     <div className="job-actions">

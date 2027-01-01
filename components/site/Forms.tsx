@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { COPY, OPTIONS, type Lang, type Option } from "@/lib/copy";
+import { COPY, OPTIONS, langHref, type Lang, type Option } from "@/lib/copy";
 import { IconChat, IconCheck } from "./Icons";
 import { track } from "@/lib/track";
 
@@ -16,6 +16,8 @@ export type JobLite = {
   description: string;
   requirements: string;
   createdAt: string;
+  updatedAt: string;
+  closesAt: string | null;
 };
 
 export async function postEnquiry(
@@ -63,6 +65,23 @@ export function whatsappDraft(
 }
 
 /* ---------- Field primitives ---------- */
+
+const PRIVACY_NOTE: Record<Lang, [string, string]> = {
+  en: ["We use these details to reply to you.", "Privacy"],
+  ar: ["نستخدم هذه البيانات للرد عليك.", "الخصوصية"],
+  hi: ["हम यह जानकारी आपको जवाब देने के लिए इस्तेमाल करते हैं।", "प्राइवेसी"],
+  hinglish: ["Hum ye details aapko jawab dene ke liye use karte hain.", "Privacy"],
+};
+
+/** One line under every form, with a link to the privacy page. */
+export function PrivacyNote({ lang }: { lang: Lang }) {
+  const [text, link] = PRIVACY_NOTE[lang];
+  return (
+    <p className="form__note">
+      {text} <a href={langHref("/privacy", lang)}>{link}</a>
+    </p>
+  );
+}
 
 export function SpamTrap() {
   return (
@@ -417,6 +436,7 @@ export function ApplyForm({
       >
         {state === "sending" ? f.sending : t.apply.submit}
       </button>
+      <PrivacyNote lang={lang} />
     </form>
   );
 }
@@ -528,6 +548,7 @@ export function WorkerForm({ lang, whatsapp }: { lang: Lang; whatsapp: string })
       <button type="submit" className="btn btn--primary btn--lg btn--block" disabled={state === "sending"}>
         {state === "sending" ? f.sending : f.submitWorker}
       </button>
+      <PrivacyNote lang={lang} />
     </form>
   );
 }

@@ -1,5 +1,6 @@
-import { db } from "@/lib/db";
 import { COPY } from "@/lib/copy";
+import { SERVICES } from "@/lib/copy-services";
+import { getOpenJobs } from "@/lib/jobs";
 import { COMPANY, SITE_URL, companyPhone } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -8,13 +9,9 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const t = COPY.en;
   const phone = companyPhone();
-  let roles: string[] = [];
-  try {
-    const jobs = await db.job.findMany({ where: { status: "OPEN" } });
-    roles = jobs.map(
-      (j) => `- [${j.title} – ${j.location}](${SITE_URL}/jobs/${j.id})${j.salaryText ? `: ${j.salaryText}` : ""}${j.experience ? `, ${j.experience}` : ""}`,
-    );
-  } catch {}
+  const roles = (await getOpenJobs()).map(
+    (j) => `- [${j.title} – ${j.location}](${SITE_URL}/jobs/${j.id})${j.salaryText ? `: ${j.salaryText}` : ""}${j.experience ? `, ${j.experience}` : ""}`,
+  );
 
   const body = `# ${COMPANY.name}
 
@@ -35,6 +32,9 @@ export async function GET() {
 ## Services
 ${t.services.items.map((s) => `- ${s.title}: ${s.desc}`).join("\n")}
 
+## Service pages
+${SERVICES.map((s) => `- [${s.copy.en.name}](${SITE_URL}/services/${s.slug}): ${s.copy.en.answer}`).join("\n")}
+
 ## Trades supplied
 ${t.hero.trades.map((x) => `- ${x}`).join("\n")}
 
@@ -50,10 +50,12 @@ ${t.faq.items.map((f) => `### ${f.q}\n${f.a}`).join("\n\n")}
 
 ## Pages
 - [Home (English)](${SITE_URL}/)
+- [Services](${SITE_URL}/services)
 - [Construction jobs](${SITE_URL}/jobs)
-- [Home (Arabic)](${SITE_URL}/?lang=ar)
-- [Home (Hindi)](${SITE_URL}/?lang=hi)
-- [Home (Hinglish)](${SITE_URL}/?lang=hinglish)
+- [Home (Arabic)](${SITE_URL}/ar)
+- [Home (Hindi)](${SITE_URL}/hi)
+- [Home (Hinglish)](${SITE_URL}/hinglish)
+- [Privacy](${SITE_URL}/privacy)
 `;
 
   return new Response(body, {

@@ -1237,11 +1237,25 @@ const hi: Copy = {
 
 export const COPY: Record<Lang, Copy> = { en, ar, hi, hinglish };
 
-export function langHref(path: string, lang: Lang): string {
-  return `${path}?lang=${lang}`;
+/** Longer pages (services, privacy) exist in these languages; Hinglish readers get Hindi. */
+export const PAGE_LANGS: Lang[] = ["en", "ar", "hi"];
+const LONG_PAGE = /^\/(services|privacy)(\/|$)/;
+
+/** Languages a page is written in. */
+export function pathLangs(path: string): Lang[] {
+  return LONG_PAGE.test(path) ? PAGE_LANGS : LANGS;
 }
 
-/** Canonical URL path for a language: English lives at the bare path. */
-export function canonicalPath(path: string, lang: Lang): string {
-  return lang === "en" ? path : `${path}?lang=${lang}`;
+/** English lives at the bare path; every other language has its own folder: /ar, /hi, /hinglish. */
+export function langHref(path: string, lang: Lang): string {
+  const to = pathLangs(path).includes(lang) ? lang : "hi";
+  if (to === "en") return path;
+  return path === "/" ? `/${to}` : `/${to}${path}`;
+}
+
+/** Splits "/ar/jobs" into its language and the shared path "/jobs". */
+export function splitLang(pathname: string): { lang: Lang; path: string } {
+  const [, first, ...rest] = pathname.split("/");
+  if (first !== "en" && isLang(first)) return { lang: first, path: `/${rest.join("/")}` };
+  return { lang: "en", path: pathname || "/" };
 }

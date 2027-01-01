@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { COPY, langHref, type Lang } from "@/lib/copy";
 import { HOME } from "@/lib/copy-home";
+import { SERVICES } from "@/lib/copy-services";
 import { PROJECTS } from "@/lib/projects";
 import { COMPANY, telHref, whatsappHref } from "@/lib/site";
 import { Faq5 } from "@/components/ui/faq-5";
@@ -18,7 +19,7 @@ export function HomePage({ lang, jobs, phone }: { lang: Lang; jobs: JobLite[]; p
   const h = HOME[lang];
   const tel = telHref(phone);
   const wa = whatsappHref(phone);
-  const jobsHref = lang === "en" ? "/jobs" : langHref("/jobs", lang);
+  const jobsHref = langHref("/jobs", lang);
   const clientFaq = t.faq.groups[0];
 
   return (
@@ -29,7 +30,11 @@ export function HomePage({ lang, jobs, phone }: { lang: Lang; jobs: JobLite[]; p
       <Header lang={lang} onHome />
 
       <main id="main">
-        <BuildSequence lang={lang} scene={<BuildScene />}>
+        <BuildSequence
+          lang={lang}
+          scene={<BuildScene />}
+          more={SERVICES.map((s) => ({ href: langHref(`/services/${s.slug}`, lang), label: s.copy[lang].name }))}
+        >
           <h1 id="hero-title" className="display">
             {h.hero.title}
           </h1>
@@ -181,7 +186,7 @@ export function HomePage({ lang, jobs, phone }: { lang: Lang; jobs: JobLite[]; p
             <ul className="teaser__list">
               {jobs.slice(0, 4).map((j) => (
                 <li key={j.id}>
-                  <a href={lang === "en" ? `/jobs/${j.id}` : langHref(`/jobs/${j.id}`, lang)}>
+                  <a href={langHref(`/jobs/${j.id}`, lang)}>
                     <span dir="auto">{j.title}</span>
                     <strong dir="auto">{j.salaryText}</strong>
                   </a>
@@ -192,8 +197,8 @@ export function HomePage({ lang, jobs, phone }: { lang: Lang; jobs: JobLite[]; p
         </section>
       </main>
 
-      <Footer lang={lang} phone={phone} onHome />
-      <MobileBar lang={lang} phone={phone} onHome />
+      <Footer lang={lang} phone={phone} path="/" />
+      <MobileBar lang={lang} phone={phone} hasForm />
       <LangSuggest lang={lang} />
     </>
   );

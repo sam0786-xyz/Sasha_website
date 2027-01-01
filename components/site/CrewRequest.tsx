@@ -5,7 +5,7 @@ import { COPY, OPTIONS, type Lang } from "@/lib/copy";
 import { HOME, type TradeValue } from "@/lib/copy-home";
 import { track } from "@/lib/track";
 import { ADD_CREW_EVENT } from "./BuildSequence";
-import { Field, Select, SpamTrap, Success, optionLabel, postEnquiry, whatsappDraft } from "./Forms";
+import { Field, PrivacyNote, Select, SpamTrap, Success, optionLabel, postEnquiry, whatsappDraft } from "./Forms";
 import { IconMinus, IconPlus } from "./Icons";
 
 /** Trades offered in the builder, each with the helmet colour its people wear in the crew line-up. */
@@ -36,7 +36,8 @@ function Figure({ hat }: { hat: string }) {
   );
 }
 
-export function CrewRequest({ lang, whatsapp }: { lang: Lang; whatsapp: string }) {
+/** `first` lists the trades to show at the top, on pages about one kind of work. */
+export function CrewRequest({ lang, whatsapp, first = [] }: { lang: Lang; whatsapp: string; first?: TradeValue[] }) {
   const t = COPY[lang];
   const f = t.form;
   const h = HOME[lang].request;
@@ -57,7 +58,9 @@ export function CrewRequest({ lang, whatsapp }: { lang: Lang; whatsapp: string }
   const [state, setState] = useState<"idle" | "sending" | "done" | "error" | "empty">("idle");
   const [waHref, setWaHref] = useState<string | null>(null);
 
+  const rank = (v: TradeValue) => (first.includes(v) ? first.indexOf(v) : first.length);
   const label = (v: string) => optionLabel(OPTIONS.trades, v, lang);
+  const trades = [...TRADES].sort((a, b) => rank(a.value) - rank(b.value));
   const chosen = TRADES.filter((x) => (crew[x.value] ?? 0) > 0);
   const total = chosen.reduce((n, x) => n + (crew[x.value] ?? 0), 0);
 
@@ -166,7 +169,7 @@ export function CrewRequest({ lang, whatsapp }: { lang: Lang; whatsapp: string }
             <div className="req__trades">
               <h3 className="h4">{h.trades}</h3>
               <ul>
-                {TRADES.map((x) => {
+                {trades.map((x) => {
                   const n = crew[x.value] ?? 0;
                   return (
                     <li key={x.value} className={`tr${n ? " is-on" : ""}`}>
@@ -284,6 +287,7 @@ export function CrewRequest({ lang, whatsapp }: { lang: Lang; whatsapp: string }
               <button type="submit" className="btn btn--primary btn--lg btn--block" disabled={state === "sending"}>
                 {state === "sending" ? f.sending : h.submit}
               </button>
+              <PrivacyNote lang={lang} />
             </div>
           </form>
         )}

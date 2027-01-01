@@ -202,13 +202,14 @@ function Building() {
   );
 }
 
-export function BuildScene() {
+/** `viewBox` crops the drawing, for the stills on the service pages. */
+export function BuildScene({ viewBox = "0 0 1600 900" }: { viewBox?: string }) {
   return (
     <div className="scene" aria-hidden="true">
       <div className="sky sky--1" />
       <div className="sky sky--2" />
       <div className="sky sky--3" />
-      <svg className="scene__svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <svg className="scene__svg" viewBox={viewBox} preserveAspectRatio="xMidYMax slice" focusable="false">
         <defs>
           <pattern id="blocks" width="28" height="16" patternUnits="userSpaceOnUse">
             <rect width="28" height="16" fill="#dcc9a3" />

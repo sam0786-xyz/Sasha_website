@@ -1,36 +1,25 @@
 import type { MetadataRoute } from "next";
-import { db } from "@/lib/db";
-import { SITE_URL } from "@/lib/site";
+import { SERVICES } from "@/lib/copy-services";
+import { pathLangs } from "@/lib/copy";
+import { getOpenJobs } from "@/lib/jobs";
+import { languageUrls, pageUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-function languages(path: string) {
-  return {
-    en: `${SITE_URL}${path}`,
-    ar: `${SITE_URL}${path}?lang=ar`,
-    hi: `${SITE_URL}${path}?lang=hi`,
-    "hi-Latn": `${SITE_URL}${path}?lang=hinglish`,
-  };
+/** Google asks for one entry per language, each listing every version of the page. */
+function entries(path: string, lastModified?: Date): MetadataRoute.Sitemap {
+  const languages = { ...languageUrls(path), "x-default": pageUrl(path, "en") };
+  return pathLangs(path).map((l) => ({ url: pageUrl(path, l), ...(lastModified ? { lastModified } : {}), alternates: { languages } }));
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1, alternates: { languages: languages("/") } },
-    { url: `${SITE_URL}/jobs`, changeFrequency: "daily", priority: 0.9, alternates: { languages: languages("/jobs") } },
+  const jobs = await getOpenJobs();
+  return [
+    ...entries("/"),
+    ...entries("/services"),
+    ...SERVICES.flatMap((s) => entries(`/services/${s.slug}`)),
+    ...entries("/jobs"),
+    ...jobs.flatMap((j) => entries(`/jobs/${j.id}`, new Date(j.updatedAt))),
+    ...entries("/privacy"),
   ];
-  try {
-    const jobs = await db.job.findMany({ where: { status: "OPEN" } });
-    for (const j of jobs) {
-      entries.push({
-        url: `${SITE_URL}/jobs/${j.id}`,
-        lastModified: new Date(j.updatedAt),
-        changeFrequency: "daily",
-        priority: 0.7,
-        alternates: { languages: languages(`/jobs/${j.id}`) },
-      });
-    }
-  } catch {
-    // The home page is still listed if the database is unavailable.
-  }
-  return entries;
 }

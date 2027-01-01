@@ -10,6 +10,27 @@ async function guard() {
   if (!(await isAuthed())) redirect("/ops/login");
 }
 
+const EMPLOYMENT_TYPES = ["FULL_TIME", "PART_TIME", "CONTRACTOR", "TEMPORARY"];
+
+/** Employment type and closing date. Both are optional: blank means "not stated". */
+function jobTerms(f: FormData) {
+  const type = String(f.get("employmentType") || "");
+  const day = String(f.get("closesAt") || "");
+  return {
+    employmentType: EMPLOYMENT_TYPES.includes(type) ? type : null,
+    // People can apply until the end of that day in Abu Dhabi.
+    closesAt: /^\d{4}-\d\d-\d\d$/.test(day) ? new Date(`${day}T23:59:59+04:00`) : null,
+  };
+}
+
+export async function updateJobTerms(id: string, f: FormData) {
+  await guard();
+  await db.job.update({ where: { id }, data: jobTerms(f) });
+  revalidateTag(JOBS_TAG);
+  revalidatePath("/");
+  revalidatePath("/ops");
+}
+
 export async function createJob(f: FormData) {
   await guard();
   const title = String(f.get("title") || "").trim();
@@ -27,6 +48,7 @@ export async function createJob(f: FormData) {
       description: String(f.get("description") || `Active site recruitment for ${title} in Abu Dhabi.`).trim(),
       requirements: String(f.get("requirements") || "Valid passport and UAE entry/work authorization.").trim(),
       status: "OPEN",
+      ...jobTerms(f),
     },
   });
   revalidateTag(JOBS_TAG);

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { COPY, canonicalPath } from "@/lib/copy";
+import { COPY } from "@/lib/copy";
 import { HOME } from "@/lib/copy-home";
 import { getLang } from "@/lib/lang";
 import { getOpenJobs } from "@/lib/jobs";
-import { jobsJsonLd, jsonLd } from "@/lib/seo";
-import { COMPANY, SITE_URL, companyPhone, telHref, whatsappHref } from "@/lib/site";
+import { jobsJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
+import { companyPhone, telHref, whatsappHref } from "@/lib/site";
 import { Faq5 } from "@/components/ui/faq-5";
 import { Footer, MobileBar } from "@/components/site/Footer";
 import { WorkerForm } from "@/components/site/Forms";
@@ -18,19 +18,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   const h = HOME[lang].jobs;
-  const base = `${SITE_URL}/jobs`;
-  const url = `${SITE_URL}${canonicalPath("/jobs", lang)}`;
-  const images = [{ url: "/opengraph-image", width: 1200, height: 630 }];
-  return {
-    title: h.metaTitle,
-    description: h.metaDescription,
-    alternates: {
-      canonical: url,
-      languages: { en: base, ar: `${base}?lang=ar`, hi: `${base}?lang=hi`, "hi-Latn": `${base}?lang=hinglish`, "x-default": base },
-    },
-    openGraph: { type: "website", url, siteName: COMPANY.name, title: h.metaTitle, description: h.metaDescription, images },
-    twitter: { card: "summary_large_image", title: h.metaTitle, description: h.metaDescription, images: ["/opengraph-image"] },
-  };
+  return pageMetadata("/jobs", lang, h.metaTitle, h.metaDescription);
 }
 
 export default async function JobsPage() {
@@ -99,8 +87,8 @@ export default async function JobsPage() {
           </div>
         </section>
       </main>
-      <Footer lang={lang} phone={phone} onHome={false} />
-      <MobileBar lang={lang} phone={phone} onHome={false} />
+      <Footer lang={lang} phone={phone} path="/jobs" />
+      <MobileBar lang={lang} phone={phone} hasForm={false} />
       <LangSuggest lang={lang} />
     </>
   );

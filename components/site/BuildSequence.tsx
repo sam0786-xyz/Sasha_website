@@ -13,7 +13,18 @@ const INTRO = 0.5; // timeline units before stage 1; each stage is 1 unit
 const TOTAL = INTRO + STAGES + 0.5;
 const startOf = (stage: number) => INTRO + stage - 1;
 
-export function BuildSequence({ lang, scene, children }: { lang: Lang; scene: ReactNode; children: ReactNode }) {
+export function BuildSequence({
+  lang,
+  scene,
+  more,
+  children,
+}: {
+  lang: Lang;
+  scene: ReactNode;
+  /** The service page for each stage, in stage order. */
+  more: { href: string; label: string }[];
+  children: ReactNode;
+}) {
   const t = HOME[lang].stages;
   const root = useRef<HTMLElement>(null);
 
@@ -130,6 +141,11 @@ export function BuildSequence({ lang, scene, children }: { lang: Lang; scene: Re
     window.scrollTo({ top: el.offsetTop + ((startOf(stage) + 0.8) / TOTAL) * travel });
   }
 
+  // Keyboard users: bring the stage into view when one of its links is reached
+  function showStage(link: HTMLElement, stage: number) {
+    if (link.matches(":focus-visible") && root.current?.dataset.stage !== String(stage)) goTo(stage);
+  }
+
   return (
     <section className="bs" ref={root} id="top" data-stage="0" aria-labelledby="hero-title">
       <div className="bs__stage">
@@ -150,13 +166,7 @@ export function BuildSequence({ lang, scene, children }: { lang: Lang; scene: Re
                     <li key={v}>{OPTIONS.trades.find((o) => o.value === v)?.label[lang]}</li>
                   ))}
                 </ul>
-                <a
-                  className="btn btn--primary"
-                  href="#contact"
-                  onFocus={(e) => {
-                    // Keyboard users: bring the stage into view when its button is reached
-                    if (e.currentTarget.matches(":focus-visible") && root.current?.dataset.stage !== String(i + 1)) goTo(i + 1);
-                  }}
+                <a className="btn btn--primary" href="#contact" onFocus={(e) => showStage(e.currentTarget, i + 1)}
                   onClick={() => {
                     window.dispatchEvent(new CustomEvent(ADD_CREW_EVENT, { detail: STAGE_TRADES[i] }));
                     track("stage_crew_added", { stage: i + 1 });
@@ -164,6 +174,9 @@ export function BuildSequence({ lang, scene, children }: { lang: Lang; scene: Re
                 >
                   {t.add}
                   <span className="sr-only">: {s.title}</span>
+                </a>
+                <a className="cap__more" href={more[i].href} onFocus={(e) => showStage(e.currentTarget, i + 1)}>
+                  {more[i].label}
                 </a>
               </li>
             ))}

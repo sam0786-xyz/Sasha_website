@@ -1,13 +1,45 @@
+import type { Metadata } from "next";
 import type { Job } from "@/lib/db";
-import { COMPANY, SITE_URL } from "./site";
-import { COPY, HTML_LANG, canonicalPath, type Lang } from "./copy";
+import type { Service } from "./copy-services";
+import { SERVICES_UI } from "./copy-services";
+import { COMPANY, PROFILE, SITE_URL } from "./site";
+import { COPY, HTML_LANG, langHref, pathLangs, type Lang } from "./copy";
+
+/** Full address of a page in one language. */
+export function pageUrl(path: string, lang: Lang): string {
+  return `${SITE_URL}${langHref(path, lang)}`;
+}
+
+/** hreflang values for every language a page is written in. */
+export function languageUrls(path: string): Record<string, string> {
+  return Object.fromEntries(pathLangs(path).map((l) => [HTML_LANG[l], pageUrl(path, l)]));
+}
+
+/** Canonical and language links for a page's metadata. */
+export function alternates(path: string, lang: Lang) {
+  return { canonical: pageUrl(path, lang), languages: { ...languageUrls(path), "x-default": pageUrl(path, "en") } };
+}
+
+const OG_LOCALE: Record<Lang, string> = { en: "en_AE", ar: "ar_AE", hi: "hi_IN", hinglish: "hi_IN" };
+
+/** Title, description, language links and share card, the same way for every page. */
+export function pageMetadata(path: string, lang: Lang, title: string, description: string, absolute = false): Metadata {
+  const image = { url: `/share-${lang === "hinglish" ? "en" : lang}.jpg`, width: 1200, height: 630, alt: COMPANY.name };
+  return {
+    title: absolute ? { absolute: title } : title,
+    description,
+    alternates: alternates(path, lang),
+    openGraph: { type: "website", url: pageUrl(path, lang), siteName: COMPANY.name, title, description, locale: OG_LOCALE[lang], images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+  };
+}
 
 /** Safe to drop into <script type="application/ld+json">. */
 export function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-const ORG_ID = `${SITE_URL}/#organization`;
+export const ORG_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export function organizationNode(phone: string, lang: Lang) {
@@ -26,10 +58,26 @@ export function organizationNode(phone: string, lang: Lang) {
     telephone: phone,
     address: {
       "@type": "PostalAddress",
+      ...(PROFILE.streetAddress ? { streetAddress: PROFILE.streetAddress } : {}),
       addressLocality: COMPANY.city,
       addressRegion: COMPANY.city,
       addressCountry: COMPANY.countryCode,
     },
+    ...(PROFILE.geo ? { geo: { "@type": "GeoCoordinates", ...PROFILE.geo } } : {}),
+    ...(PROFILE.openingHours.length
+      ? {
+          openingHoursSpecification: PROFILE.openingHours.map((h) => ({
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: h.days,
+            opens: h.opens,
+            closes: h.closes,
+          })),
+        }
+      : {}),
+    ...(PROFILE.sameAs.length ? { sameAs: PROFILE.sameAs } : {}),
+    ...(COMPANY.licenceNumber
+      ? { identifier: { "@type": "PropertyValue", name: "Abu Dhabi trade licence", value: COMPANY.licenceNumber } }
+      : {}),
     areaServed: [
       { "@type": "City", name: "Abu Dhabi" },
       { "@type": "Country", name: COMPANY.country },
@@ -73,7 +121,7 @@ function faqNode(lang: Lang, group: number, url: string) {
 }
 
 export function jobsJsonLd(lang: Lang, phone: string, title: string, description: string) {
-  const url = `${SITE_URL}${canonicalPath("/jobs", lang)}`;
+  const url = pageUrl("/jobs", lang);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -86,7 +134,7 @@ export function jobsJsonLd(lang: Lang, phone: string, title: string, description
 
 export function homeJsonLd(lang: Lang, phone: string) {
   const t = COPY[lang];
-  const url = `${SITE_URL}${canonicalPath("/", lang)}`;
+  const url = pageUrl("/", lang);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -110,6 +158,78 @@ export function homeJsonLd(lang: Lang, phone: string) {
         about: { "@id": ORG_ID },
       },
       faqNode(lang, 0, url),
+    ],
+  };
+}
+
+type Crumb = { name: string; path: string };
+
+function breadcrumbNode(lang: Lang, url: string, crumbs: Crumb[]) {
+  return {
+    "@type": "BreadcrumbList",
+    "@id": `${url}#breadcrumb`,
+    itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: pageUrl(c.path, lang) })),
+  };
+}
+
+const questions = (faq: { q: string; a: string }[]) =>
+  faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }));
+
+export function servicesJsonLd(lang: Lang, phone: string, services: Service[], faq: { q: string; a: string }[]) {
+  const ui = SERVICES_UI[lang];
+  const url = pageUrl("/services", lang);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organizationNode(phone, lang),
+      { "@type": "CollectionPage", "@id": `${url}#webpage`, url, name: ui.metaTitle, description: ui.metaDescription, inLanguage: HTML_LANG[lang], about: { "@id": ORG_ID } },
+      {
+        "@type": "ItemList",
+        itemListElement: services.map((s, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: s.copy[lang].name,
+          url: pageUrl(`/services/${s.slug}`, lang),
+        })),
+      },
+      breadcrumbNode(lang, url, [
+        { name: ui.home, path: "/" },
+        { name: ui.services, path: "/services" },
+      ]),
+      { "@type": "FAQPage", "@id": `${url}#faq`, inLanguage: HTML_LANG[lang], mainEntity: questions(faq) },
+    ],
+  };
+}
+
+export function serviceJsonLd(lang: Lang, phone: string, service: Service) {
+  const ui = SERVICES_UI[lang];
+  const c = service.copy[lang];
+  const path = `/services/${service.slug}`;
+  const url = pageUrl(path, lang);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organizationNode(phone, lang),
+      {
+        "@type": "Service",
+        "@id": `${url}#service`,
+        url,
+        name: c.title,
+        serviceType: service.copy.en.name,
+        description: c.answer,
+        provider: { "@id": ORG_ID },
+        areaServed: [
+          { "@type": "City", name: "Abu Dhabi" },
+          { "@type": "Country", name: COMPANY.country },
+        ],
+        audience: { "@type": "BusinessAudience", audienceType: "Contractors and developers" },
+      },
+      breadcrumbNode(lang, url, [
+        { name: ui.home, path: "/" },
+        { name: ui.services, path: "/services" },
+        { name: c.name, path },
+      ]),
+      { "@type": "FAQPage", "@id": `${url}#faq`, inLanguage: HTML_LANG[lang], mainEntity: questions(c.faq) },
     ],
   };
 }
@@ -155,6 +275,8 @@ export function jobPostingJsonLd(job: Job) {
         addressCountry: "AE",
       },
     },
+    ...(job.employmentType ? { employmentType: job.employmentType } : {}),
+    ...(job.closesAt ? { validThrough: new Date(job.closesAt).toISOString() } : {}),
     ...(job.experience ? { experienceRequirements: job.experience } : {}),
     ...(salary
       ? {

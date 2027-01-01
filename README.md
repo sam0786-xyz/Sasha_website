@@ -4,8 +4,8 @@ Lightweight Next.js website with a private operations area, SQLite-backed public
 
 ## Run locally
 
-1. Copy `.env.example` to `.env` and set a long `AUTH_SECRET`.
-2. Create a password hash with `node -e "require('bcryptjs').hash('your-long-password',12).then(console.log)"`, then add it as `ADMIN_PASSWORD_HASH`. Set `ADMIN_EMAIL` to the approved operator account.
+1. Copy `.env.example` to `.env`.
+2. Run `npm run ops:passwords` and add the four settings it prints (see `docs/ops-sign-in.md`).
 3. Run `npm install`, `npm run db:seed`, and `npm run dev`.
 4. Open `/` for the public site and `/ops` for the authenticated operations area.
 

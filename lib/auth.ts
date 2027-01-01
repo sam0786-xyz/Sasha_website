@@ -2,8 +2,16 @@ import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
-const key = () =>
-  new TextEncoder().encode(process.env.AUTH_SECRET || "development-only-change-me-now-32chars-sasha-secret");
+// Sign-in is configured only through environment variables (see docs/ops-sign-in.md).
+// Nothing secret belongs in this file: the repository is public. Anything missing means "locked", never "open".
+const SESSION_SECRET = "OPS_SESSION_SECRET";
+
+function key(): Uint8Array {
+  const secret = process.env[SESSION_SECRET];
+  if (!secret || secret.length < 32) throw new Error(`${SESSION_SECRET} is not set`);
+  return new TextEncoder().encode(secret);
+}
+
 const cookieName = "sasha_ops";
 
 export type AuthUser = {
@@ -13,13 +21,10 @@ export type AuthUser = {
   aliases: string[];
   title: string;
   role: "admin" | "ops";
-  passwordHash: string;
+  /** Environment variable holding this person's password hash. */
+  hashVar: string;
 };
 
-// Verified bcrypt hashes (cost factor 10)
-// info@sashagc.com  -> SashaAdmin2026!
-// amzad@sashagc.com -> Amzad@Sasha2026
-// naushad@sashagc.com -> Naushad@Sasha2026
 const OPERATOR_ACCOUNTS: AuthUser[] = [
   {
     id: "admin-sasha",
@@ -28,10 +33,7 @@ const OPERATOR_ACCOUNTS: AuthUser[] = [
     aliases: ["info@sashagc.com", "admin", "administrator"],
     title: "Central Operations Desk",
     role: "admin",
-    passwordHash:
-      process.env.ADMIN_PASSWORD_HASH && process.env.ADMIN_PASSWORD_HASH.startsWith("$2")
-        ? process.env.ADMIN_PASSWORD_HASH
-        : "$2a$10$NMmHEr4VcQ7HeNaIFSC3YO47JYzSzstmpAu1HLTYMRq/A9doaB9gO",
+    hashVar: "OPS_ADMIN_HASH",
   },
   {
     id: "amzad-ali",
@@ -40,7 +42,7 @@ const OPERATOR_ACCOUNTS: AuthUser[] = [
     aliases: ["amzad@sashagc.com", "amzad", "amzad.ali", "amzad ali", "amjad", "amjad ali"],
     title: "Director – Indian Operations & Mobilization",
     role: "ops",
-    passwordHash: "$2a$10$VA59LXP8XCZ3Oy9xW1rN3uEm2NTLwA.././EYrEKwTw9h9F67PpZe",
+    hashVar: "OPS_AMZAD_HASH",
   },
   {
     id: "mohammad-naushad",
@@ -49,13 +51,24 @@ const OPERATOR_ACCOUNTS: AuthUser[] = [
     aliases: ["naushad@sashagc.com", "naushad", "m.naushad", "mohammad naushad", "muhammad naushad"],
     title: "Managing Director (MD)",
     role: "ops",
-    passwordHash: "$2a$10$ai9GZTzd4dnka/7yMgkks.IyGhGzCwkwCoZJTykzfdZf9w1KohGka",
+    hashVar: "OPS_NAUSHAD_HASH",
   },
 ];
 
+/** Hashes are stored base64-encoded, so the "$" signs in bcrypt survive .env files and dashboards. */
+function readHash(name: string): string | null {
+  const hash = Buffer.from(process.env[name] || "", "base64").toString("utf8");
+  return /^\$2[aby]\$\d\d\$.{53}$/.test(hash) ? hash : null;
+}
+
+/** False until the session secret and at least one password are set. */
+export function signInConfigured(): boolean {
+  return (process.env[SESSION_SECRET]?.length ?? 0) >= 32 && OPERATOR_ACCOUNTS.some((a) => readHash(a.hashVar));
+}
+
 export async function signIn(identifier: string, password: string): Promise<boolean> {
   const cleanId = (identifier || "").trim().toLowerCase();
-  if (!cleanId || !password) return false;
+  if (!cleanId || !password || !signInConfigured()) return false;
 
   // Find matching account by email or alias
   const account = OPERATOR_ACCOUNTS.find(
@@ -64,25 +77,8 @@ export async function signIn(identifier: string, password: string): Promise<bool
 
   if (!account) return false;
 
-  // Verify bcrypt password
-  let isValid = await bcrypt.compare(password, account.passwordHash);
-
-  // If testing with the previous legacy admin hash or default admin password for info@sashagc.com
-  if (!isValid && account.email === "info@sashagc.com" && process.env.ADMIN_PASSWORD_HASH) {
-    try {
-      isValid = await bcrypt.compare(password, process.env.ADMIN_PASSWORD_HASH);
-    } catch {}
-  }
-
-  // Also check default fallback password for admin
-  if (!isValid && account.email === "info@sashagc.com") {
-    isValid = await bcrypt.compare(
-      password,
-      "$2a$10$NMmHEr4VcQ7HeNaIFSC3YO47JYzSzstmpAu1HLTYMRq/A9doaB9gO"
-    );
-  }
-
-  if (!isValid) return false;
+  const hash = readHash(account.hashVar);
+  if (!hash || !(await bcrypt.compare(password, hash))) return false;
 
   const token = await new SignJWT({
     role: account.role,

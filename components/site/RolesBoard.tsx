@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { COPY, type Lang } from "@/lib/copy";
+import { COPY, langHref, type Lang } from "@/lib/copy";
 import { ApplyForm, type JobLite } from "./Forms";
 import Career1 from "@/components/ui/career-1";
 import { IconChat, IconClose, IconPin } from "./Icons";
@@ -37,7 +37,6 @@ export function RolesBoard({ lang, initialJobs, phone }: { lang: Lang; initialJo
   const [jobs, setJobs] = useState<JobLite[]>(initialJobs);
   const [active, setActive] = useState<JobLite | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const langQuery = lang === "en" ? "" : `?lang=${lang}`;
 
   // Refresh the list while the tab is visible so new postings appear without a reload.
   useEffect(() => {
@@ -84,7 +83,7 @@ export function RolesBoard({ lang, initialJobs, phone }: { lang: Lang; initialJo
             title: job.title,
             description: job.description,
             department: job.workType,
-            href: `/jobs/${job.id}${langQuery}`,
+            href: langHref(`/jobs/${job.id}`, lang),
             meta: [
               { label: t.roles.salary, value: job.salaryText || "—" },
               { label: t.roles.experience, value: job.experience },

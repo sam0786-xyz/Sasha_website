@@ -2,20 +2,24 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { COPY, LANGS, LANG_NAME, LANG_SHORT, HTML_LANG, type Lang } from "@/lib/copy";
+import { COPY, LANGS, LANG_NAME, LANG_SHORT, HTML_LANG, langHref, pathLangs, splitLang, type Lang } from "@/lib/copy";
 import { HOME } from "@/lib/copy-home";
+import { LangLink } from "./LangLink";
 import { Logo } from "./Logo";
 import { IconChevronDown, IconClose, IconGlobe, IconMenu, IconMoon, IconSun } from "./Icons";
 
 type Theme = "light" | "dark";
 
-export function Header({ lang, onHome }: { lang: Lang; onHome: boolean }) {
+export function Header({ lang, onHome, hasForm = onHome }: { lang: Lang; onHome: boolean; hasForm?: boolean }) {
   const t = COPY[lang];
-  const pathname = usePathname() || "/";
+  const { path } = splitLang(usePathname() || "/");
+  const langs = LANGS.filter((l) => pathLangs(path).includes(l));
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>("light");
   const [scrolled, setScrolled] = useState(false);
-  const base = onHome ? "" : "/";
+  const home = langHref("/", lang);
+  const base = onHome ? "" : home;
+  const contact = hasForm ? "#contact" : `${home}#contact`;
 
   useEffect(() => {
     setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
@@ -65,10 +69,11 @@ export function Header({ lang, onHome }: { lang: Lang; onHome: boolean }) {
 
   const h = HOME[lang].nav;
   const links: [string, string][] = [
+    [langHref("/services", lang), h.services],
     [`${base}#process`, h.how],
     [`${base}#company`, h.company],
     [`${base}#faq`, h.faq],
-    [lang === "en" ? "/jobs" : `/jobs?lang=${lang}`, h.jobs],
+    [langHref("/jobs", lang), h.jobs],
   ];
 
   const themeLabel = theme === "dark" ? t.ui.themeLight : t.ui.themeDark;
@@ -76,7 +81,7 @@ export function Header({ lang, onHome }: { lang: Lang; onHome: boolean }) {
   return (
     <header className={`hdr${onHome ? " hdr--over" : ""}${scrolled || open ? " is-raised" : ""}`}>
       <div className="hdr__in wrap">
-        <a href={onHome ? "#top" : "/"} className="hdr__brand" aria-label="SASHA General Contracting">
+        <a href={onHome ? "#top" : home} className="hdr__brand" aria-label="SASHA General Contracting">
           <Logo />
         </a>
 
@@ -90,17 +95,10 @@ export function Header({ lang, onHome }: { lang: Lang; onHome: boolean }) {
 
         <div className="hdr__tools">
           <nav className="langs" aria-label={t.ui.language}>
-            {LANGS.map((l) => (
-              <a
-                key={l}
-                href={`${pathname}?lang=${l}`}
-                hrefLang={HTML_LANG[l]}
-                lang={HTML_LANG[l]}
-                aria-current={l === lang ? "true" : undefined}
-                className="langs__item"
-              >
+            {langs.map((l) => (
+              <LangLink key={l} to={l} path={path} current={lang} className="langs__item">
                 {LANG_SHORT[l]}
-              </a>
+              </LangLink>
             ))}
           </nav>
           <details className="langs-compact" ref={langMenu}>
@@ -110,16 +108,11 @@ export function Header({ lang, onHome }: { lang: Lang; onHome: boolean }) {
               <IconChevronDown size={15} className="langs-compact__chev" />
             </summary>
             <ul className="langs-compact__menu">
-              {LANGS.map((l) => (
+              {langs.map((l) => (
                 <li key={l}>
-                  <a
-                    href={`${pathname}?lang=${l}`}
-                    hrefLang={HTML_LANG[l]}
-                    lang={HTML_LANG[l]}
-                    aria-current={l === lang ? "true" : undefined}
-                  >
+                  <LangLink to={l} path={path} current={lang}>
                     {LANG_NAME[l]}
-                  </a>
+                  </LangLink>
                 </li>
               ))}
             </ul>
@@ -127,7 +120,7 @@ export function Header({ lang, onHome }: { lang: Lang; onHome: boolean }) {
           <button type="button" className="icon-btn hdr__theme" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>
             {theme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
           </button>
-          <a className="btn btn--primary btn--sm hdr__cta" href={`${base}#contact`}>
+          <a className="btn btn--primary btn--sm hdr__cta" href={contact}>
             {h.request}
           </a>
           <button
@@ -155,7 +148,7 @@ export function Header({ lang, onHome }: { lang: Lang; onHome: boolean }) {
               {theme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
               {themeLabel}
             </button>
-            <a className="btn btn--primary btn--block" href={`${base}#contact`}>
+            <a className="btn btn--primary btn--block" href={contact}>
               {h.request}
             </a>
           </nav>

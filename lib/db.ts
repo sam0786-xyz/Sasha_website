@@ -66,6 +66,10 @@ export type Job = {
   description: string;
   requirements: string;
   status: string;
+  /** Google's value, e.g. FULL_TIME. Null when not stated. */
+  employmentType: string | null;
+  /** End of the last day to apply. Null when there is no closing date. */
+  closesAt: string | Date | null;
   createdAt: string | Date;
   updatedAt: string | Date;
 };
@@ -110,6 +114,8 @@ export type CreateJobData = {
   description: string;
   requirements: string;
   status?: string;
+  employmentType?: string | null;
+  closesAt?: Date | null;
 };
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
@@ -155,6 +161,8 @@ export const db = {
           description: data.description,
           requirements: data.requirements,
           status: data.status || "OPEN",
+          employmentType: data.employmentType ?? null,
+          closesAt: data.closesAt ?? null,
         },
       })) as unknown as Job;
     },
@@ -179,6 +187,8 @@ export const db = {
           ...(data.workType !== undefined && { workType: data.workType }),
           ...(data.description !== undefined && { description: data.description }),
           ...(data.requirements !== undefined && { requirements: data.requirements }),
+          ...(data.employmentType !== undefined && { employmentType: data.employmentType }),
+          ...(data.closesAt !== undefined && { closesAt: data.closesAt }),
         },
       })) as unknown as Job;
     },

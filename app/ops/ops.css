@@ -4918,3 +4918,19 @@ h3,
 p {
   text-wrap: wrap;
 }
+
+/* Employment type and closing date on each notice */
+.ops-terms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 200px)) auto;
+  gap: 12px;
+  align-items: end;
+  justify-content: start;
+  margin-block: 14px;
+}
+
+@media (max-width: 640px) {
+  .ops-terms {
+    grid-template-columns: 1fr;
+  }
+}

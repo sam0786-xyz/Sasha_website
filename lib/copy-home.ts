@@ -24,7 +24,7 @@ export const STAGE_TRADES: TradeValue[][] = [
 ];
 
 const en = {
-  nav: { request: "Request a crew", how: "How it works", company: "Company", faq: "FAQ", jobs: "Jobs" },
+  nav: { request: "Request a crew", services: "Services", privacy: "Privacy", how: "How it works", company: "Company", faq: "FAQ", jobs: "Jobs" },
   hero: {
     title: "Skilled crews for Abu Dhabi building sites",
     lead: "Tell us the trades and the numbers. We confirm the crew, rates and start date in writing, then supervise the work on your site.",
@@ -89,7 +89,7 @@ const en = {
 export type HomeCopy = typeof en;
 
 const ar: HomeCopy = {
-  nav: { request: "اطلب فريق عمل", how: "طريقة العمل", company: "الشركة", faq: "الأسئلة الشائعة", jobs: "الوظائف" },
+  nav: { request: "اطلب فريق عمل", services: "الخدمات", privacy: "الخصوصية", how: "طريقة العمل", company: "الشركة", faq: "الأسئلة الشائعة", jobs: "الوظائف" },
   hero: {
     title: "فرق عمل ماهرة لمواقع البناء في أبوظبي",
     lead: "أخبرنا بالتخصصات والأعداد المطلوبة. نؤكّد الفريق والأسعار وتاريخ البدء كتابياً، ثم نشرف على العمل في موقعك.",
@@ -151,7 +151,7 @@ const ar: HomeCopy = {
 };
 
 const hi: HomeCopy = {
-  nav: { request: "टीम मँगवाएँ", how: "काम का तरीका", company: "कंपनी", faq: "सवाल-जवाब", jobs: "नौकरियाँ" },
+  nav: { request: "टीम मँगवाएँ", services: "सेवाएँ", privacy: "प्राइवेसी", how: "काम का तरीका", company: "कंपनी", faq: "सवाल-जवाब", jobs: "नौकरियाँ" },
   hero: {
     title: "अबू धाबी की साइटों के लिए कुशल टीमें",
     lead: "हमें ट्रेड और संख्या बताएँ। हम टीम, रेट और शुरू होने की तारीख लिखित में पक्की करते हैं, फिर आपकी साइट पर काम की निगरानी करते हैं।",
@@ -213,7 +213,7 @@ const hi: HomeCopy = {
 };
 
 const hinglish: HomeCopy = {
-  nav: { request: "Crew mangwayein", how: "Kaam ka tareeka", company: "Company", faq: "Sawaal-Jawab", jobs: "Jobs" },
+  nav: { request: "Crew mangwayein", services: "Services", privacy: "Privacy", how: "Kaam ka tareeka", company: "Company", faq: "Sawaal-Jawab", jobs: "Jobs" },
   hero: {
     title: "Abu Dhabi ki building sites ke liye skilled crew",
     lead: "Hamein trade aur number batayein. Hum crew, rate aur start date likhit mein confirm karte hain, phir aapki site par kaam supervise karte hain.",

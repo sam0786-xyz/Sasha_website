@@ -24,7 +24,9 @@ function LoginForm() {
 
       {error && (
         <div className="login-error-alert" role="alert">
-          The identifier or password was not accepted. Please verify credentials.
+          {error === "setup"
+            ? "Sign-in is not set up yet. Add the OPS_ settings in Vercel, then redeploy."
+            : "The identifier or password was not accepted. Please verify credentials."}
         </div>
       )}
 

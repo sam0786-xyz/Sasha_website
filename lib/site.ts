@@ -21,6 +21,28 @@ export const COMPANY = {
   ],
 } as const;
 
+type OpeningHours = { days: string[]; opens: string; closes: string };
+
+/**
+ * Details that make the company easier to check. Empty values are left out of the site and of the data
+ * given to search engines, so fill in only what is true and matches the Google Business Profile.
+ */
+export const PROFILE: {
+  /** Office address without the city, e.g. "Office 12, Building 3, Street 10, Mussafah". */
+  streetAddress: string;
+  /** e.g. [{ days: ["Monday", "Tuesday"], opens: "08:00", closes: "18:00" }] */
+  openingHours: OpeningHours[];
+  /** From Google Maps: { latitude: 24.4, longitude: 54.5 } */
+  geo: { latitude: number; longitude: number } | null;
+  /** Full links to the company's own pages: Google Maps, LinkedIn, Facebook, directories. */
+  sameAs: string[];
+} = {
+  streetAddress: "",
+  openingHours: [],
+  geo: null,
+  sameAs: [],
+};
+
 const DEFAULT_PHONE = "+971 56 237 1853";
 
 /** Server-only: reads the public phone number from the environment. */

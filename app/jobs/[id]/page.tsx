@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getLang } from "@/lib/lang";
-import { COPY, type Lang } from "@/lib/copy";
-import { COMPANY, SITE_URL, companyPhone, telHref, whatsappHref } from "@/lib/site";
-import { jobPostingJsonLd, jsonLd } from "@/lib/seo";
-import { toJobLite } from "@/lib/jobs";
+import { COPY, langHref } from "@/lib/copy";
+import { COMPANY, companyPhone, telHref, whatsappHref } from "@/lib/site";
+import { jobPostingJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
+import { isJobOpen, toJobLite } from "@/lib/jobs";
 import { Header } from "@/components/site/Header";
 import { Footer, MobileBar } from "@/components/site/Footer";
 import { ApplyForm } from "@/components/site/Forms";
@@ -24,37 +24,16 @@ async function loadJob(id: string) {
   }
 }
 
-function withLang(path: string, lang: Lang) {
-  return lang === "en" ? path : `${path}?lang=${lang}`;
-}
-
-const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630 };
-
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
   const [job, lang] = await Promise.all([loadJob(id), getLang()]);
   if (!job) return { title: "Role not found", robots: { index: false } };
-  const open = job.status === "OPEN";
+  const open = isJobOpen(job);
   const title = `${job.title} job in ${job.location || "Abu Dhabi"}`;
   const description = `${job.title} at ${COMPANY.name}, ${job.location}. ${job.salaryText ? `Salary ${job.salaryText}. ` : ""}${job.description}`.slice(0, 300);
-  // Absolute URLs: Next.js drops the query string from relative metadata URLs.
-  const path = `${SITE_URL}/jobs/${job.id}`;
   return {
-    title,
-    description,
+    ...pageMetadata(`/jobs/${job.id}`, lang, title, description),
     robots: open ? undefined : { index: false, follow: true },
-    alternates: {
-      canonical: withLang(path, lang),
-      languages: {
-        en: path,
-        ar: `${path}?lang=ar`,
-        hi: `${path}?lang=hi`,
-        "hi-Latn": `${path}?lang=hinglish`,
-        "x-default": path,
-      },
-    },
-    openGraph: { type: "website", url: withLang(path, lang), siteName: COMPANY.name, title, description, images: [OG_IMAGE] },
-    twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
   };
 }
 
@@ -65,9 +44,9 @@ export default async function JobPage({ params }: Params) {
 
   const t = COPY[lang];
   const job = toJobLite(row);
-  const open = row.status === "OPEN";
+  const open = isJobOpen(row);
   const phone = companyPhone();
-  const back = withLang("/jobs", lang);
+  const back = langHref("/jobs", lang);
 
   return (
     <>
@@ -136,8 +115,8 @@ export default async function JobPage({ params }: Params) {
           </div>
         </div>
       </main>
-      <Footer lang={lang} phone={phone} onHome={false} />
-      <MobileBar lang={lang} phone={phone} onHome={false} />
+      <Footer lang={lang} phone={phone} path={`/jobs/${row.id}`} />
+      <MobileBar lang={lang} phone={phone} hasForm={false} />
     </>
   );
 }

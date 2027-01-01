@@ -1,19 +1,22 @@
-import { COPY, HTML_LANG, LANGS, LANG_NAME, type Lang } from "@/lib/copy";
-import { COMPANY, telHref, whatsappHref } from "@/lib/site";
+import { COPY, LANG_NAME, langHref, pathLangs, type Lang } from "@/lib/copy";
+import { SERVICES } from "@/lib/copy-services";
+import { COMPANY, PROFILE, telHref, whatsappHref } from "@/lib/site";
 import { HOME } from "@/lib/copy-home";
+import { LangLink } from "./LangLink";
 import { Logo } from "./Logo";
 import { IconChat, IconPhone } from "./Icons";
 
-export function Footer({ lang, phone, onHome }: { lang: Lang; phone: string; onHome: boolean }) {
+/** `path` is the page's shared path without its language, so the language links stay on the same page. */
+export function Footer({ lang, phone, path, hasForm = path === "/" }: { lang: Lang; phone: string; path: string; hasForm?: boolean }) {
   const t = COPY[lang];
-  const base = onHome ? "" : "/";
+  const base = path === "/" ? "" : langHref("/", lang);
   const h = HOME[lang].nav;
   const links: [string, string][] = [
-    [`${base}#contact`, h.request],
+    [hasForm ? "#contact" : `${base}#contact`, h.request],
     [`${base}#process`, h.how],
     [`${base}#company`, h.company],
     [`${base}#faq`, h.faq],
-    [lang === "en" ? "/jobs" : `/jobs?lang=${lang}`, h.jobs],
+    [langHref("/jobs", lang), h.jobs],
   ];
 
   return (
@@ -33,10 +36,23 @@ export function Footer({ lang, phone, onHome }: { lang: Lang; phone: string; onH
             ))}
           </ul>
         </nav>
+        <nav className="ftr__col" aria-label={h.services}>
+          <p className="ftr__head">
+            <a href={langHref("/services", lang)}>{h.services}</a>
+          </p>
+          <ul>
+            {SERVICES.map((s) => (
+              <li key={s.slug}>
+                <a href={langHref(`/services/${s.slug}`, lang)}>{s.copy[lang].name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div className="ftr__col">
           <p className="ftr__head">{t.footer.contact}</p>
           <address className="ftr__address">
             <span>{COMPANY.legalName}</span>
+            {PROFILE.streetAddress && <span dir="auto">{PROFILE.streetAddress}</span>}
             <span>{t.contact.office}</span>
             <a href={telHref(phone)} dir="ltr">
               {phone}
@@ -47,11 +63,11 @@ export function Footer({ lang, phone, onHome }: { lang: Lang; phone: string; onH
         <div className="ftr__col">
           <p className="ftr__head">{t.footer.languages}</p>
           <ul>
-            {LANGS.map((l) => (
+            {pathLangs(path).map((l) => (
               <li key={l}>
-                <a href={`?lang=${l}`} hrefLang={HTML_LANG[l]} lang={HTML_LANG[l]} aria-current={l === lang ? "true" : undefined}>
+                <LangLink to={l} path={path} current={lang}>
                   {LANG_NAME[l]}
-                </a>
+                </LangLink>
               </li>
             ))}
           </ul>
@@ -62,13 +78,16 @@ export function Footer({ lang, phone, onHome }: { lang: Lang; phone: string; onH
           © {new Date().getFullYear()} {COMPANY.legalName}. {t.footer.rights}
         </p>
         <p>{COMPANY.licensedActivity}, Abu Dhabi, UAE</p>
+        <p>
+          <a href={langHref("/privacy", lang)}>{h.privacy}</a>
+        </p>
       </div>
     </footer>
   );
 }
 
 /** Thumb-reach actions on phones: call, WhatsApp, request a crew. */
-export function MobileBar({ lang, phone, onHome }: { lang: Lang; phone: string; onHome: boolean }) {
+export function MobileBar({ lang, phone, hasForm }: { lang: Lang; phone: string; hasForm: boolean }) {
   const t = COPY[lang].mobileBar;
   return (
     <nav className="mbar" aria-label="Quick contact">
@@ -80,7 +99,7 @@ export function MobileBar({ lang, phone, onHome }: { lang: Lang; phone: string; 
         <IconChat size={19} />
         {t.whatsapp}
       </a>
-      <a href={`${onHome ? "" : "/"}#contact`} className="mbar__item mbar__item--cta">
+      <a href={`${hasForm ? "" : langHref("/", lang)}#contact`} className="mbar__item mbar__item--cta">
         {t.request}
       </a>
     </nav>
